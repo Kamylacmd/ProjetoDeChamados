@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="estilo.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <title>Document</title>
+</head>
+<body>
+    
+    <div id="menu_topo">
+        <div id="caixa_chamado">
+            <p>Gestão de chamados</p>
+        </div>
+        <div id="menus">
+            <ul>
+                <li id="btn_gerenciar">Gerenciar chamados</li>
+                <li id="btn_clientes">Cadastrar clientes</li>
+                <li id="btn_chamados">Cadastrar chamados</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="conteudo">
+        <div id="caixa_alta"></div>
+        <div id="caixa_media"></div>
+        <div id="caixa_baixa"></div>
+    </div>
+
+    <div id="tela_escura">
+        <div id="form_cad_cliente" class="formularios">
+            <button id="fechar_form_cad_cliente"> x </button> <br>
+            <h1>Cadastrar cliente</h1>
+            Nome: <br>
+            <input type="text" id="caixa_nome"> <br><br>
+            Email: <br>
+            <input type="text" id="caixa_email"> <br><br>
+            <button id="btn_cad_cliente">Cadastrar cliente</button>
+        </div>
+
+        <div id="form_cad_chamado" class="formularios">
+            <button id="fechar_form_cad_chamado"> x </button> <br>
+            <h1>Cadastrar chamado</h1>
+            Assunto: <br>
+            <input type="text" id="caixa_assunto"> <br><br>
+            Descrição: <br>
+            <input type="text" id="caixa_descricao"> <br><br>
+            Cliente: <br>
+            <select id="caixa_cliente"></select> <br><br>
+            Prioridade: <br>
+            <select id="caixa_prioridade">
+                <option value="">Selecione</option>
+                <option value="ALta">Alta</option>
+                <option value="Média">Média</option>
+                <option value="Baixa">Baixa</option>
+            </select> <br><br>
+            <button id="btn_cad_chamado">Cadastrar chamado</button>
+        </div>
+
+        <div id="form_editar_chamado" class="formularios">
+            <button id="fechar_form_editar_chamado"> x </button> <br>
+            <h1>Editar/Deletar chamado</h1>
+            ID do chamado: <br>
+            <input type="text" id="caixa_id_chamado" disabled> <br><br>
+            Assunto: <br>
+            <input type="text" id="caixa_assunto2"> <br><br>
+            Descrição: <br>
+            <input type="text" id="caixa_descricao2"> <br><br>
+            Cliente: <br>
+            <select id="caixa_cliente2"></select> <br><br>
+            Prioridade: <br>
+            <select id="caixa_prioridade2">
+                <option value="">Selecione</option>
+                <option value="Alta">Alta</option>
+                <option value="Média">Média</option>
+                <option value="Baixa">Baixa</option>
+            </select> <br><br>
+            <button id="btn_salvar_chamado">Salvar alterações</button>
+            <button id="btn_deletar_chamado">Deletar</button>
+        </div>
+    </div>
+
+    <script>
+        //mostrar os clientes no select
+        function carregarClientes(){
+
+            $.ajax({
+                url: "http://localhost:3000/clientes",
+                type: "GET",
+                dataType: "json",
+                contentType: "application/json",
+                success: function(resposta){
+                    resposta.forEach(function(dados){
+                        $("#caixa_cliente").append(`
+                        <option value='${dados.id_cliente}'>${dados.nome}</option>
+                        `)
+
+                        $("#caixa_cliente2").append(`
+                        <option value='${dados.id_cliente}'>${dados.nome}</option>
+                        `)
+                    })
+                },
+                error: function(){
+                    alert("Falha no GET /clientes")
+                }
+            })
+        }
+
+        $(document).ready(function(){
+            $("#conteudo").hide();
+            $("#form_cad_cliente").hide();
+            $("#form_cad_chamado").hide();
+            $("#form_editar_chamado").hide();
+            $("#tela_escura").hide();
+            carregarClientes();
+        })
+
+        //fechar cads no button x
+
+        $("#fechar_form_cad_cliente").click(function(){
+            $("#form_cad_cliente").hide();
+            $("#tela_escura").hide();
+        });
+
+        $("#fechar_form_cad_chamado").click(function(){
+            $("#form_cad_chamado").hide();
+            $("#tela_escura").hide();
+        });
+
+        $("#fechar_form_editar_chamado").click(function(){
+            $("#form_editar_chamado").hide();
+            $("#tela_escura").hide();
+        });
+
+        //mostrando card 
+
+        $("#btn_clientes").click(function(){
+            $("#form_cad_cliente").show();
+            $("#tela_escura").show();
+        })
+
+        $("#btn_chamados").click(function(){
+            $("#form_cad_chamado").show();
+            $("#tela_escura").show();
+        })
+
+        $("#btn_gerenciar").click(function(){
+            $("#conteudo").show();
+            $("#caixa_alta").html("<h2>Classificação Alta</h2>");
+            $("#caixa_media").html("<h2>Classificação Média</h2>");
+            $("#caixa_baixa").html("<h2>Classificação Baixa</h2>");
+
+            $.ajax({
+                url: 'http://localhost:3000/prioridade_alta',
+                type: 'GET',
+                dataType: 'json',
+                contentType: 'application/json,',
+                success: function(resposta){
+                    resposta.forEach(function(dado){
+                        $("#caixa_alta").append(`
+                            <div class='cartoes'>
+                                ID Chamado: <span>${dado.id_chamado}</span> <br>
+                                Assunto: <span id='assunto'>${dado.assunto}</span> <br>
+                                Descrição: <span id='descricao'>${dado.descricao}</span> <br>
+                                Cliente: <span id='nome'>${dado.nome}</span> <br>
+                                Id Cliente: <span id='id_cliente'>${dado.id_cliente}</span> <br>
+                                Prioridade: <span id='prioridade'>${dado.prioridade}</span>
+                            </div>
+                        `)
+                    })
+                },
+                error: function(){
+                    alert("Falha ao acessar GET /prioridade_alta")
+                }
+            })
+
+            $.ajax({
+                url: 'http://localhost:3000/prioridade_media',
+                type: 'GET',
+                dataType: 'json',
+                contentType: 'application/json,',
+                success: function(resposta){
+                    resposta.forEach(function(dado){
+                        $("#caixa_media").append(`
+                            <div class='cartoes'>
+                                ID Chamado: <span>${dado.id_chamado}</span> <br>
+                                Assunto: <span id='assunto'>${dado.assunto}</span> <br>
+                                Descrição: <span id='descricao'>${dado.descricao}</span> <br>
+                                Cliente: <span id='nome'>${dado.nome}</span> <br>
+                                Id Cliente: <span id='id_cliente'>${dado.id_cliente}</span> <br>
+                                Prioridade: <span id='prioridade'>${dado.prioridade}</span>
+                            </div>
+                        `)
+                    })
+                },
+                error: function(){
+                    alert("Falha ao acessar GET /prioridade_media")
+                }
+            })
+
+            $.ajax({
+                url: 'http://localhost:3000/prioridade_baixa',
+                type: 'GET',
+                dataType: 'json',
+                contentType: 'application/json,',
+                success: function(resposta){
+                    resposta.forEach(function(dado){
+                        $("#caixa_baixa").append(`
+                            <div class='cartoes'>
+                                ID Chamado: <span>${dado.id_chamado}</span> <br>
+                                Assunto: <span id='assunto'>${dado.assunto}</span> <br>
+                                Descrição: <span id='descricao'>${dado.descricao}</span> <br>
+                                Cliente: <span id='nome'>${dado.nome}</span> <br>
+                                Id Cliente: <span id='id_cliente'>${dado.id_cliente}</span> <br>
+                                Prioridade: <span id='prioridade'>${dado.prioridade}</span>
+                            </div>
+                        `)
+                    })
+                },
+                error: function(){
+                    alert("Falha ao acessar GET /prioridade_baixa")
+                }
+            })
+        })
+
+        $(document).on("click", ".cartoes", function(){
+            $("#form_editar_chamado").show();
+            $("#tela_escura").show();
+            
+            var id_cliente = $(this).find("#id_cliente").text();
+            $("#form_editar_chamado #caixa_id_chamado").val(id_cliente);
+
+            var assunto = $(this).find("#assunto").text();
+            $("#form_editar_chamado #caixa_assunto2").val(assunto);
+
+            var descricao = $(this).find("#descricao").text();
+            $("#form_editar_chamado #caixa_descricao2").val(descricao);
+
+            var cliente = $(this).find("#id_cliente").text();
+            $("#form_editar_chamado #caixa_cliente2").val(cliente);
+
+            var prioridade = $(this).find("#prioridade").text();
+            $("#form_editar_chamado #caixa_prioridade2").val(prioridade);
+        })
+
+        //click para deletar
+        $("#btn_deletar_chamado").click(function(){
+            var id_chamado = $("#form_editar_chamado #caixa_id_chamado").val();
+            if(!confirm("Tem certeza que deseja apagar o chamado nº " + id_chamado + "?")){
+                return;
+            }
+            $.ajax({
+                url: "http://localhost:3000/chamados/" + id_chamado,
+                type: "DELETE",
+                dataType: "json",
+                contentType: "application/json",
+                success: function(resposta){
+                    alert(resposta.msg)
+                    location.reload();
+                },
+                error: function(){
+                    alert("Falha no DELETE /chamados")
+                }
+            })
+        })
+
+        //click para alterar
+        $("#btn_salvar_chamado").click(function(){
+            $("#form_editar_chamado").hide();
+            $("#tela_escura").hide();
+
+            var id_chamado = $("#form_editar_chamado #caixa_id_chamado").val();
+            var fk_id_cliente = $("#form_editar_chamado #caixa_cliente2").val();
+            var assunto = $("#form_editar_chamado #caixa_assunto2").val();
+            var descricao = $("#form_editar_chamado #caixa_descricao2").val();
+            var prioridade = $("#form_editar_chamado #caixa_prioridade2").val();
+
+            $.ajax({
+                url: "http://localhost:3000/chamados",
+                type: "PUT",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({id_chamado, fk_id_cliente,
+                assunto, descricao, prioridade}),
+                success: function(resposta){
+                    alert(resposta.msg)
+                    location.reload();
+                },
+                error: function(){
+                    alert("Falha no PUT /chamados")
+                }
+            })
+        })
+        
+         $("#btn_cad_cliente").click(function(){
+            $("#form_cad_cliente").hide();
+            $("#tela_escura").hide();
+
+            var nome = $("#form_cad_cliente #caixa_nome").val();
+            var email = $("#form_cad_cliente #caixa_email").val();
+
+            $.ajax({
+                url: "http://localhost:3000/cadastrar_clientes",
+                type: "POST",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({nome, email}),
+                success: function(resposta){
+                    alert(resposta.msg);
+                    location.reload();
+                },
+                error: function(){
+                    alert("Falha no POST /cliente")
+                }
+            })
+         })
+
+         $("#btn_cad_chamado").click(function(){
+            $("#form_cad_chamado").hide();
+            $("#tela_escura").hide();
+
+            var assunto = $("#form_cad_chamado #caixa_assunto").val();
+            var descricao = $("#form_cad_chamado #caixa_descricao").val();
+            var fk_id_cliente = $("#form_cad_chamado #caixa_cliente").val();
+            var prioridade = $("#form_cad_chamado #caixa_prioridade").val();
+
+            $.ajax({
+                url: "http://localhost:3000/cadastrar_chamados",
+                type: "POST",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify({assunto, descricao, fk_id_cliente, prioridade}),
+                success: function(resposta){
+                    alert(resposta.msg);
+                    location.reload();
+                },
+                error: function(){
+                    alert("Falha no POST /cliente")
+                }
+            })
+         })
+    </script>
+</body>
+</html>

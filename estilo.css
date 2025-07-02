@@ -1,0 +1,77 @@
+*{
+    margin: 0;
+    padding: 0;
+    font-family: 'Gill Sans';
+}
+
+:root{
+    --rosa: #c94c5d;
+}
+
+#menu_topo{
+    background-color: var(--rosa);
+    padding: 30px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    font-size: 20px;
+}
+
+#menus ul{
+    display: flex;
+    gap: 40px;
+}
+
+#menus ul li{
+    list-style-type: none;
+    transition: all 0.4s ease-in-out;
+}
+
+#menus ul li:hover{
+    scale: 1.1;
+    cursor: pointer;
+}
+
+#conteudo{
+    display: flex;
+    margin-top: 20px;
+}
+
+#caixa_alta, #caixa_media, #caixa_baixa{
+    width: 33%;
+    min-height: 250px;
+}
+
+.cartoes{
+    background-color: lightgray;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 20px;
+    transition: all 0.4s ease-in-out;
+}
+
+.cartoes:hover{
+    cursor: pointer;
+    background-color: gray;
+    scale: 1.04;
+}
+
+#tela_escura{
+    background-color: rgba(0, 0, 0, 0.5);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.formularios{
+    background-color: white;
+    padding: 20px;
+    font-size: 18px;
+
+}
